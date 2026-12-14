@@ -23,6 +23,7 @@
 #include "MediaPuller.h"
 
 #include <cutils/properties.h>
+#include <gui/Flags.h>
 #include <gui/Surface.h>
 #include <mediadrm/ICrypto.h>
 #include <media/MediaCodecBuffer.h>
@@ -238,11 +239,14 @@ status_t Converter::initEncoder() {
     if (mFlags & FLAG_USE_SURFACE_INPUT) {
         CHECK(mIsVideo);
 
-        err = mEncoder->createInputSurface(&mGraphicBufferProducer);
+        sp<MediaSurfaceType> surface;
+        err = mEncoder->createInputSurface(&surface);
 
         if (err != OK) {
             return err;
         }
+
+        mGraphicBufferProducer = mediaflagtools::surfaceTypeToIGBP(surface);
     }
 
     err = mEncoder->start();
